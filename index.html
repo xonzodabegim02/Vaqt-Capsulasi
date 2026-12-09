@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIME CAPSULE — Bugungi fikrlaring — ertangi xotiralaring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="light-mode lang-uz">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- PIN LOCK OVERLAY -->
+  <div id="pinLockScreen" class="pin-overlay hidden">
+    <div class="pin-card">
+      <div class="pin-badge">🔒 TIME CAPSULE</div>
+      <h2 data-i18n="pin_title">Shaxsiy Kundalik Qulflangan</h2>
+      <p data-i18n="pin_desc">Davom etish uchun PIN-kodingizni kiriting</p>
+      <input type="password" id="pinUnlockInput" maxlength="8" placeholder="••••" autocomplete="off" />
+      <div class="pin-actions">
+        <button id="pinUnlockBtn" class="btn btn-primary" data-i18n="pin_open">Ochish</button>
+        <button id="pinResetDemoBtn" class="btn btn-ghost" data-i18n="pin_reset">PIN-ni unutdim</button>
+      </div>
+      <p id="pinErrorMsg" class="error-text hidden" data-i18n="pin_error">Noto‘g‘ri PIN-kod. Qayta urinib ko‘ring.</p>
+    </div>
+  </div>
+
+  <!-- ONBOARDING / PROFILE MODAL -->
+  <div id="onboardingModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h3 data-i18n="prof_modal_title">Xush kelibsiz — TIME CAPSULE</h3>
+        <button class="icon-btn close-modal" data-close="onboardingModal">✕</button>
+      </div>
+      <form id="profileForm" class="stack-form">
+        <label><span data-i18n="prof_name">Ism yoki Username *</span>
+          <input type="text" id="profName" required placeholder="Masalan: Aziza" />
+        </label>
+        <label><span data-i18n="prof_dob">Tug‘ilgan sana (ixtiyoriy)</span>
+          <input type="date" id="profDob" />
+        </label>
+        <label><span data-i18n="prof_avatar">Profil rasmi (ixtiyoriy rasm fayli)</span>
+          <input type="file" id="profAvatarInput" accept="image/*" />
+        </label>
+        <label><span data-i18n="prof_bio">O‘zingiz haqingizda qisqa tavsif</span>
+          <textarea id="profBio" rows="2" placeholder="Orzularim, qadriyatlarim va kundalik hayotim..."></textarea>
+        </label>
+        <label><span data-i18n="prof_pin">Yangi PIN-kod (ixtiyoriy)</span>
+          <input type="password" id="profPin" maxlength="8" placeholder="Masalan: 1234" />
+        </label>
+        <button type="submit" class="btn btn-primary full-width" data-i18n="prof_save">Profilni saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <div class="brand-title">TIME CAPSULE</div>
+          <div class="brand-tagline" data-i18n="tagline">Bugungi fikrlaring — ertangi xotiralaring.</div>
+        </div>
+      </div>
+
+      <button id="profileQuickBtn" class="profile-mini-card" data-i18n-title="prof_edit_title" title="Profilni tahrirlash">
+        <img id="sidebarAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='%23E8DCCB'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='28' fill='%235C3D2E'>TC</text></svg>" alt="Avatar" />
+        <div class="profile-mini-info">
+          <strong id="sidebarUserName">Aziza</strong>
+          <span id="sidebarUserBio">Shaxsiy makon</span>
+        </div>
+      </button>
+
+      <nav class="nav-list" id="sidebarNav">
+        <button class="nav-item active" data-section="dashboard">📊 <span data-i18n="nav_dashboard">Dashboard</span></button>
+        <button class="nav-item" data-section="diary">📓 <span data-i18n="nav_diary">My Diary</span></button>
+        <button class="nav-item" data-section="studio">✍️ <span data-i18n="nav_studio">Writing Studio</span></button>
+        <button class="nav-item" data-section="dear-me">💌 <span data-i18n="nav_dear">Dear Me</span></button>
+        <button class="nav-item" data-section="future-me">⏳ <span data-i18n="nav_future">Future Me</span></button>
+        <button class="nav-item" data-section="dreams">🌟 <span data-i18n="nav_dreams">My Dreams</span></button>
+        <button class="nav-item" data-section="memories">🖼️ <span data-i18n="nav_memories">My Memories</span></button>
+        <button class="nav-item" data-section="gratitude">🙏 <span data-i18n="nav_gratitude">Gratitude</span></button>
+        <button class="nav-item" data-section="mood">🎭 <span data-i18n="nav_mood">Mood Tracker</span></button>
+        <button class="nav-item" data-section="voice">🎙️ <span data-i18n="nav_voice">Voice Memories</span></button>
+        <button class="nav-item" data-section="calendar">📅 <span data-i18n="nav_calendar">Calendar</span></button>
+        <button class="nav-item" data-section="settings">⚙️ <span data-i18n="nav_settings">Settings</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="lockNowBtn" class="btn btn-soft full-width">🔒 <span data-i18n="lock_btn">Sahifani qulflash</span></button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-column">
+      <!-- TOP NAVBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Menyu">☰</button>
+          <div>
+            <h1 id="pageHeaderTitle" class="page-header-title" data-i18n="nav_dashboard">Dashboard</h1>
+            <span id="liveDateDisplay" class="muted-small"></span>
+          </div>
+        </div>
+
+        <nav class="top-navbar" id="topNavbar" aria-label="Tezkor menyu">
+          <button class="top-nav-link active" data-section="dashboard" data-i18n="nav_dashboard">Dashboard</button>
+          <button class="top-nav-link" data-section="diary" data-i18n="nav_diary">My Diary</button>
+          <button class="top-nav-link" data-section="studio" data-i18n="nav_studio">Writing Studio</button>
+          <button class="top-nav-link" data-section="future-me" data-i18n="nav_future">Future Me</button>
+          <button class="top-nav-link" data-section="dreams" data-i18n="nav_dreams">My Dreams</button>
+          <button class="top-nav-link" data-section="memories" data-i18n="nav_memories">My Memories</button>
+          <button class="top-nav-link" data-section="calendar" data-i18n="nav_calendar">Calendar</button>
+          <button class="top-nav-link" data-section="settings" data-i18n="nav_settings">Settings</button>
+        </nav>
+
+        <div class="topbar-right">
+          <select id="langSelect" class="select-pill" aria-label="Language">
+            <option value="uz">O‘zbekcha</option>
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+          </select>
+          <button id="themeToggleBtn" class="icon-btn" title="Light / Dark">🌙</button>
+        </div>
+      </header>
+
+      <!-- DUE FUTURE LETTERS BANNER -->
+      <div id="futureAlertBanner" class="alert-banner hidden">
+        <span data-i18n="future_banner">🎉 Sizning kelajakdagi maktubingizni ochish vaqti keldi!</span>
+        <button id="jumpToFutureBtn" class="btn btn-small btn-primary" data-i18n="view_btn">Ko‘rish</button>
+      </div>
+
+      <main class="content-area">
+        <!-- 1. DASHBOARD -->
+        <section id="sec-dashboard" class="section active">
+          <div class="welcome-banner card">
+            <div>
+              <h2 id="greetingTitle">Assalomu alaykum!</h2>
+              <p id="dailyMotivationText" class="motivation-quote">“Sen o‘ylaganingdan ham kuchlisan.”</p>
+            </div>
+            <div class="quick-mood-box">
+              <span class="muted-small" data-i18n="today_mood_label">Bugungi kayfiyat:</span>
+              <div id="dashMoodDisplay" class="dash-mood-pill">😌 Tinch</div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card card">
+              <div class="stat-icon">📓</div>
+              <div class="stat-num" id="statDiaryCount">0</div>
+              <div class="stat-label" data-i18n="stat_diary">Kundalik yozuvlari</div>
+            </div>
+            <div class="stat-card card">
+              <div class="stat-icon">🖼️</div>
+              <div class="stat-num" id="statMemoriesCount">0</div>
+              <div class="stat-label" data-i18n="stat_memories">Saqlangan xotiralar</div>
+            </div>
+            <div class="stat-card card">
+              <div class="stat-icon">🌟</div>
+              <div class="stat-num" id="statDreamsCount">0</div>
+              <div class="stat-label" data-i18n="stat_dreams">Bajarilgan maqsadlar</div>
+            </div>
+            <div class="stat-card card">
+              <div class="stat-icon">⏳</div>
+              <div class="stat-num" id="statFutureCount">0</div>
+              <div class="stat-label" data-i18n="stat_future">Kelajak maktublari</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <h3 data-i18n="quick_actions">Tezkor harakatlar</h3>
+              <div class="quick-actions-row">
+                <button class="btn btn-primary" data-go="diary" data-i18n="qa_new_diary">+ Yangi kundalik</button>
+                <button class="btn btn-soft" data-go="studio" data-i18n="qa_studio">✍️ Writing Studio</button>
+                <button class="btn btn-soft" data-go="future-me" data-i18n="qa_future">⏳ Kelajakka maktub</button>
+                <button class="btn btn-soft" data-go="gratitude" data-i18n="qa_gratitude">🙏 Minnatdorchilik</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3 data-i18n="recent_diary">So‘nggi kundalik yozuvlari</h3>
+              <div id="recentDiaryList" class="mini-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MY DIARY -->
+        <section id="sec-diary" class="section">
+          <div class="section-toolbar">
+            <div class="filter-row">
+              <input type="text" id="diarySearchInput" class="input-control" data-i18n-placeholder="diary_search" placeholder="Sarlavha, matn yoki #teg bo‘yicha qidirish..." />
+              <select id="diaryCategoryFilter" class="input-control">
+                <option value="all" data-i18n="cat_all">Barcha kategoriyalar</option>
+                <option value="Bugungi kunim" data-i18n="cat_today">Bugungi kunim</option>
+                <option value="Mening fikrlarim" data-i18n="cat_thoughts">Mening fikrlarim</option>
+                <option value="Xursandchiliklarim" data-i18n="cat_joy">Xursandchiliklarim</option>
+                <option value="Xafaliklarim" data-i18n="cat_sad">Xafaliklarim</option>
+                <option value="Hayotimdagi voqealar" data-i18n="cat_events">Hayotimdagi voqealar</option>
+                <option value="Minnatdorchiligim" data-i18n="cat_grat">Minnatdorchiligim</option>
+                <option value="O‘zim haqimda" data-i18n="cat_about">O‘zim haqimda</option>
+                <option value="Boshqa" data-i18n="cat_other">Boshqa</option>
+              </select>
+              <input type="date" id="diaryDateFilter" class="input-control" />
+              <button id="diaryFavOnlyBtn" class="btn btn-soft" data-i18n="fav_btn">🤍 Sevimlilar</button>
+            </div>
+            <button id="openNewDiaryBtn" class="btn btn-primary" data-i18n="new_entry_btn">+ Yangi yozuv</button>
+          </div>
+
+          <div id="diaryEditorBox" class="card editor-box hidden">
+            <h3 id="diaryFormHeading" data-i18n="diary_form_title">Yangi kundalik yozuvi</h3>
+            <form id="diaryEntryForm" class="stack-form">
+              <input type="hidden" id="diaryEditId" />
+              <div class="form-row-2">
+                <label><span data-i18n="field_title">Sarlavha *</span>
+                  <input type="text" id="diaryTitle" required />
+                </label>
+                <label><span data-i18n="field_category">Kategoriya</span>
+                  <select id="diaryCategory">
+                    <option value="Bugungi kunim" data-i18n="cat_today">Bugungi kunim</option>
+                    <option value="Mening fikrlarim" data-i18n="cat_thoughts">Mening fikrlarim</option>
+                    <option value="Xursandchiliklarim" data-i18n="cat_joy">Xursandchiliklarim</option>
+                    <option value="Xafaliklarim" data-i18n="cat_sad">Xafaliklarim</option>
+                    <option value="Hayotimdagi voqealar" data-i18n="cat_events">Hayotimdagi voqealar</option>
+                    <option value="Minnatdorchiligim" data-i18n="cat_grat">Minnatdorchiligim</option>
+                    <option value="O‘zim haqimda" data-i18n="cat_about">O‘zim haqimda</option>
+                    <option value="Boshqa" data-i18n="cat_other">Boshqa</option>
+                  </select>
+                </label>
+              </div>
+              <label><span data-i18n="field_tags">Teglar</span>
+                <input type="text" id="diaryTags" placeholder="bahor, o‘sish, sayr" />
+              </label>
+              <label><span data-i18n="field_content">Kundalik matni *</span>
+                <textarea id="diaryContent" rows="6" required></textarea>
+              </label>
+              <div class="checkbox-row">
+                <label><input type="checkbox" id="diarySecret" /> <span data-i18n="opt_secret">Maxfiy yozuv</span></label>
+                <label><input type="checkbox" id="diaryFavorite" /> <span data-i18n="opt_fav">Sevimlilarga qo‘shish</span></label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="save_btn">Saqlash</button>
+                <button type="button" id="cancelDiaryBtn" class="btn btn-ghost" data-i18n="cancel_btn">Bekor qilish</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="diaryEntriesGrid" class="cards-grid"></div>
+        </section>
+
+        <!-- 3. WRITING STUDIO -->
+        <section id="sec-studio" class="section">
+          <div class="card studio-controls-card">
+            <h3 data-i18n="studio_heading">Writing Studio — Shaxsiy Yozuv Muharriri</h3>
+            <div class="studio-toolbar">
+              <select id="studioFontSelect" class="input-control">
+                <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+                <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                <option value="Tahoma, sans-serif">Tahoma</option>
+                <option value="Garamond, serif">Garamond</option>
+                <option value="monospace">Monospace</option>
+                <option value="sans-serif">Sans-serif</option>
+                <option value="serif">Serif</option>
+              </select>
+
+              <label class="inline-label"><span data-i18n="size_label">Hajm:</span>
+                <select id="studioSizeSelect" class="input-control">
+                  <option value="14px">14 px</option>
+                  <option value="16px">16 px</option>
+                  <option value="18px" selected>18 px</option>
+                  <option value="22px">22 px</option>
+                  <option value="28px">28 px</option>
+                  <option value="36px">36 px</option>
+                  <option value="44px">44 px</option>
+                </select>
+              </label>
+
+              <label class="inline-label"><span data-i18n="color_label">Matn rangi:</span>
+                <input type="color" id="studioTextColor" value="#3B271D" />
+              </label>
+
+              <label class="inline-label"><span data-i18n="line_label">Qator oralig‘i:</span>
+                <select id="studioLineHeight" class="input-control">
+                  <option value="1.4">1.4</option>
+                  <option value="1.7" selected>1.7</option>
+                  <option value="2.0">2.0</option>
+                  <option value="2.4">2.4</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn btn-soft btn-small" data-cmd="bold"><b>B</b></button>
+              <button type="button" class="btn btn-soft btn-small" data-cmd="italic"><i>I</i></button>
+              <button type="button" class="btn btn-soft btn-small" data-cmd="underline"><u>U</u></button>
+              <button type="button" class="btn btn-soft btn-small" data-cmd="justifyLeft">⇤</button>
+              <button type="button" class="btn btn-soft btn-small" data-cmd="justifyCenter">⇔</button>
+              <button type="button" class="btn btn-soft btn-small" data-cmd="justifyRight">⇥</button>
+              <button type="button" class="btn btn-soft btn-small" data-cmd="undo">↶</button>
+              <button type="button" class="btn btn-soft btn-small" data-cmd="redo">↷</button>
+            </div>
+
+            <div class="studio-subrow">
+              <div class="paper-themes" id="paperThemes">
+                <button type="button" class="paper-chip active" data-paper="paper-milk" data-i18n="paper_milk">Malochniy daftar</button>
+                <button type="button" class="paper-chip" data-paper="paper-cocoa" data-i18n="paper_cocoa">Karichniviy qog‘oz</button>
+                <button type="button" class="paper-chip" data-paper="paper-white" data-i18n="paper_white">Oddiy oq</button>
+                <button type="button" class="paper-chip" data-paper="paper-beige" data-i18n="paper_beige">Bej daftar</button>
+                <button type="button" class="paper-chip" data-paper="paper-pink" data-i18n="paper_pink">Pushti kundalik</button>
+                <button type="button" class="paper-chip" data-paper="paper-dark" data-i18n="paper_dark">Qora elegant</button>
+                <button type="button" class="paper-chip" data-paper="paper-letter" data-i18n="paper_letter">Xat ko‘rinishi</button>
+                <button type="button" class="paper-chip" data-paper="paper-vintage" data-i18n="paper_vintage">Vintage qog‘oz</button>
+              </div>
+              <div class="emoji-bar" id="studioEmojiBar">
+                <button type="button" class="emoji-btn">☕</button>
+                <button type="button" class="emoji-btn">🤎</button>
+                <button type="button" class="emoji-btn">✨</button>
+                <button type="button" class="emoji-btn">🌙</button>
+                <button type="button" class="emoji-btn">🌿</button>
+                <button type="button" class="emoji-btn">💌</button>
+                <button type="button" class="emoji-btn">🌸</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card studio-canvas-wrap">
+            <input type="text" id="studioDocTitle" class="studio-doc-title" data-i18n-placeholder="studio_title_ph" placeholder="Sahifa sarlavhasi..." />
+            <div id="studioEditor" class="studio-paper paper-milk" contenteditable="true"></div>
+            <div class="studio-footer-actions">
+              <button id="studioSaveBtn" class="btn btn-primary" data-i18n="save_to_diary">Kundalikka saqlash</button>
+              <button id="studioCopyBtn" class="btn btn-soft" data-i18n="copy_text">Matnni nusxalash</button>
+              <button id="studioPrintPdfBtn" class="btn btn-soft" data-i18n="print_pdf">PDF / Chop etish</button>
+              <button id="studioExportTxtBtn" class="btn btn-soft" data-i18n="export_txt">TXT yuklash</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. DEAR ME -->
+        <section id="sec-dear-me" class="section">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3 data-i18n="dear_heading">💌 Dear Me — O‘zimga Maktub</h3>
+              <form id="dearMeForm" class="stack-form">
+                <label><span data-i18n="dear_topic_lbl">Tayyor mavzu tanlang</span>
+                  <select id="dearTopicSelect" class="input-control">
+                    <option value="Men o‘zimni yaxshi ko‘raman">Men o‘zimni yaxshi ko‘raman</option>
+                    <option value="Men kuchliman">Men kuchliman</option>
+                    <option value="O‘zimga ishonaman">O‘zimga ishonaman</option>
+                    <option value="Men nimalarga erishmoqchiman?">Men nimalarga erishmoqchiman?</option>
+                    <option value="O‘zimga rahmat">O‘zimga rahmat</option>
+                    <option value="Qiyin kunlarda o‘zimga">Qiyin kunlarda o‘zimga</option>
+                    <option value="Kelajakdagi o‘zimga">Kelajakdagi o‘zimga</option>
+                    <option value="Hech qachon unutmasligim kerak bo‘lgan narsalar">Hech qachon unutmasligim kerak bo‘lgan narsalar</option>
+                  </select>
+                </label>
+                <label><span data-i18n="dear_style_lbl">Maktub dizayn uslubi</span>
+                  <select id="dearStyleSelect" class="input-control">
+                    <option value="style-milk">Malochniy</option>
+                    <option value="style-cocoa">Karichniviy</option>
+                    <option value="style-rose">Pastel pushti</option>
+                  </select>
+                </label>
+                <label><span data-i18n="field_letter_body">Maktub matni *</span>
+                  <textarea id="dearBodyInput" rows="6" required></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary" data-i18n="save_letter_btn">Maktubni saqlash</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3 data-i18n="saved_letters">Saqlangan maktublarim</h3>
+              <div id="dearMeList" class="cards-grid single-col"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. FUTURE ME -->
+        <section id="sec-future-me" class="section">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3 data-i18n="future_heading">⏳ Future Me — Kelajakdagi Men</h3>
+              <p class="muted-small" style="margin-bottom:12px;" data-i18n="future_note">
+                Ochilish sanasi kelmaguncha maktub mazmuni yopiq saqlanadi. Sana sayt ochilganda tekshiriladi.
+              </p>
+              <form id="futureForm" class="stack-form">
+                <label><span data-i18n="future_title_lbl">Maktub nomi *</span>
+                  <input type="text" id="futTitle" required />
+                </label>
+                <label><span data-i18n="future_period_lbl">Ochilish muddati</span>
+                  <select id="futPreset" class="input-control">
+                    <option value="1m" data-i18n="p_1m">1 oy</option>
+                    <option value="3m" data-i18n="p_3m">3 oy</option>
+                    <option value="6m" data-i18n="p_6m">6 oy</option>
+                    <option value="1y" data-i18n="p_1y" selected>1 yil</option>
+                    <option value="3y" data-i18n="p_3y">3 yil</option>
+                    <option value="5y" data-i18n="p_5y">5 yil</option>
+                    <option value="custom" data-i18n="p_custom">O‘zim tanlagan sana</option>
+                  </select>
+                </label>
+                <div class="form-row-2">
+                  <label><span data-i18n="open_date_lbl">Ochilish sanasi *</span>
+                    <input type="date" id="futDate" required />
+                  </label>
+                  <label><span data-i18n="open_time_lbl">Ochilish vaqti</span>
+                    <input type="time" id="futTime" value="09:00" />
+                  </label>
+                </div>
+                <label><span data-i18n="field_letter_body">Maktub matni *</span>
+                  <textarea id="futBody" rows="5" required></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary" data-i18n="seal_capsule_btn">Kapsulaga muhrlash</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3 data-i18n="future_box">Kelajak maktublari qutisi</h3>
+              <div id="futureList" class="cards-grid single-col"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MY DREAMS -->
+        <section id="sec-dreams" class="section">
+          <div class="card" style="margin-bottom:20px;">
+            <h3 data-i18n="dreams_heading">🌟 My Dreams — Orzular va Vision Board</h3>
+            <form id="dreamForm" class="dream-form-grid">
+              <input type="text" id="dreamTitle" class="input-control" required data-i18n-placeholder="dream_title_ph" placeholder="Maqsad nomi" />
+              <select id="dreamPriority" class="input-control">
+                <option value="Yuqori" data-i18n="prio_high">Muhimlik: Yuqori</option>
+                <option value="O‘rta" data-i18n="prio_med">Muhimlik: O‘rta</option>
+                <option value="Past" data-i18n="prio_low">Muhimlik: Past</option>
+              </select>
+              <input type="date" id="dreamTargetDate" class="input-control" />
+              <label class="inline-label"><span data-i18n="progress_lbl">Bajarilish:</span> <span id="dreamPctLabel">35%</span>
+                <input type="range" id="dreamPct" min="0" max="100" value="35" />
+              </label>
+              <input type="text" id="dreamDesc" class="input-control" data-i18n-placeholder="desc_ph" placeholder="Qisqa tavsif..." />
+              <button type="submit" class="btn btn-primary" data-i18n="add_dream_btn">+ Orzu qo‘shish</button>
+            </form>
+          </div>
+          <div id="dreamsGrid" class="cards-grid"></div>
+        </section>
+
+        <!-- 7. MY MEMORIES -->
+        <section id="sec-memories" class="section">
+          <div class="section-toolbar">
+            <div class="filter-row">
+              <input type="text" id="memorySearch" class="input-control" data-i18n-placeholder="mem_search_ph" placeholder="Xotiralarni qidirish..." />
+              <select id="memoryAlbumFilter" class="input-control">
+                <option value="all" data-i18n="alb_all">Barcha albomlar</option>
+                <option value="Bolaligim">Bolaligim</option>
+                <option value="Oilam">Oilam</option>
+                <option value="Do‘stlarim">Do‘stlarim</option>
+                <option value="Sayohatlarim">Sayohatlarim</option>
+                <option value="Bayramlarim">Bayramlarim</option>
+                <option value="Unutilmas kunlarim">Unutilmas kunlarim</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <h3 data-i18n="mem_add_heading">🖼️ Yangi xotira qo‘shish</h3>
+            <form id="memoryForm" class="dream-form-grid">
+              <input type="text" id="memTitle" class="input-control" required data-i18n-placeholder="mem_title_ph" placeholder="Xotira sarlavhasi" />
+              <select id="memAlbum" class="input-control">
+                <option value="Bolaligim">Bolaligim</option>
+                <option value="Oilam">Oilam</option>
+                <option value="Do‘stlarim">Do‘stlarim</option>
+                <option value="Sayohatlarim">Sayohatlarim</option>
+                <option value="Bayramlarim">Bayramlarim</option>
+                <option value="Unutilmas kunlarim">Unutilmas kunlarim</option>
+              </select>
+              <input type="date" id="memDate" class="input-control" />
+              <input type="file" id="memPhotoInput" class="input-control" accept="image/*" />
+              <input type="text" id="memDesc" class="input-control" data-i18n-placeholder="desc_ph" placeholder="Tavsif..." />
+              <button type="submit" class="btn btn-primary" data-i18n="save_mem_btn">+ Xotirani saqlash</button>
+            </form>
+          </div>
+          <div id="memoriesGrid" class="cards-grid"></div>
+        </section>
+
+        <!-- 8. GRATITUDE -->
+        <section id="sec-gratitude" class="section">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3 data-i18n="grat_heading">🙏 Gratitude — Bugungi 3 ta minnatdorchilik</h3>
+              <form id="gratitudeForm" class="stack-form">
+                <label><span data-i18n="grat_q1">1. Bugun nimadan xursand bo‘ldim? *</span>
+                  <input type="text" id="grat1" required />
+                </label>
+                <label><span data-i18n="grat_q2">2. Kimga rahmat aytmoqchiman? *</span>
+                  <input type="text" id="grat2" required />
+                </label>
+                <label><span data-i18n="grat_q3">3. Bugun hayotimdagi eng yaxshi narsa nima bo‘ldi? *</span>
+                  <input type="text" id="grat3" required />
+                </label>
+                <button type="submit" class="btn btn-primary" data-i18n="save_grat_btn">Bugungi minnatdorchilikni saqlash</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3 data-i18n="grat_history">Minnatdorchilik tarixi</h3>
+              <div id="gratitudeList" class="cards-grid single-col"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. MOOD TRACKER -->
+        <section id="sec-mood" class="section">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3 data-i18n="mood_heading">🎭 Mood Tracker — Bugungi kayfiyatim</h3>
+              <div class="mood-picker" id="moodPicker">
+                <button type="button" class="mood-btn active" data-mood="😊 Juda xursand">😊 Juda xursand</button>
+                <button type="button" class="mood-btn" data-mood="😍 Baxtli">😍 Baxtli</button>
+                <button type="button" class="mood-btn" data-mood="😌 Tinch">😌 Tinch</button>
+                <button type="button" class="mood-btn" data-mood="😐 Oddiy">😐 Oddiy</button>
+                <button type="button" class="mood-btn" data-mood="😔 Xafa">😔 Xafa</button>
+                <button type="button" class="mood-btn" data-mood="😡 Jahli chiqqan">😡 Jahli chiqqan</button>
+                <button type="button" class="mood-btn" data-mood="😴 Charchagan">😴 Charchagan</button>
+              </div>
+              <form id="moodForm" class="stack-form" style="margin-top:14px;">
+                <label><span data-i18n="mood_note_lbl">Kayfiyatga izoh</span>
+                  <input type="text" id="moodNote" />
+                </label>
+                <button type="submit" class="btn btn-primary" data-i18n="save_mood_btn">Kayfiyatni qayd etish</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3 data-i18n="mood_stats">Kayfiyat tarixi va statistikasi</h3>
+              <div id="moodStatsBars" class="mood-bars"></div>
+              <div id="moodHistoryList" class="mini-list" style="margin-top:16px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. VOICE MEMORIES -->
+        <section id="sec-voice" class="section">
+          <div class="card" style="margin-bottom:20px;">
+            <h3 data-i18n="voice_heading">🎙️ Voice Memories — Ovozli Xotiralar</h3>
+            <p class="muted-small" style="margin-bottom:12px;" data-i18n="voice_note">
+              Mikrofon ruxsati berilsa, ovoz yozib olishingiz va qayta tinglashingiz mumkin.
+            </p>
+            <div class="voice-controls">
+              <input type="text" id="voiceTitleInput" class="input-control" data-i18n-placeholder="voice_title_ph" placeholder="Ovozli xotira nomi..." />
+              <button id="startRecBtn" class="btn btn-primary" data-i18n="rec_start">⏺ Yozishni boshlash</button>
+              <button id="stopRecBtn" class="btn btn-soft" disabled data-i18n="rec_stop">⏹ To‘xtatish</button>
+            </div>
+            <p id="voiceStatusText" class="muted-small" style="margin-top:8px;" data-i18n="rec_idle">Holat: Kutish rejimi</p>
+          </div>
+          <div id="voiceList" class="cards-grid"></div>
+        </section>
+
+        <!-- 11. CALENDAR -->
+        <section id="sec-calendar" class="section">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="cal-header">
+                <button id="prevMonthBtn" class="btn btn-soft btn-small">‹</button>
+                <h3 id="calMonthTitle">Oy</h3>
+                <button id="nextMonthBtn" class="btn btn-soft btn-small">›</button>
+              </div>
+              <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+            <div class="card">
+              <h3 id="selectedCalDateTitle" data-i18n="cal_day_title">Tanlangan kundagi yozuvlar</h3>
+              <div id="calendarDayEntries" class="mini-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. SETTINGS & BACKUP -->
+        <section id="sec-settings" class="section">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3 data-i18n="set_prof_heading">⚙️ Profil va PIN-kod sozlamalari</h3>
+              <p class="muted-small" style="margin-bottom:14px;" data-i18n="set_local_note">
+                Eslatma: Ma’lumotlar faqat ushbu brauzerning localStorage xotirasida saqlanadi (bu server/backend autentifikatsiyasi emas).
+              </p>
+              <button id="editProfileOpenBtn" class="btn btn-primary" data-i18n="edit_prof_btn">Profil va PIN-kodni tahrirlash</button>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="set_backup_heading">📦 Ma’lumotlarni eksport va tiklash (JSON / TXT)</h3>
+              <div class="quick-actions-row">
+                <button id="exportJsonBtn" class="btn btn-primary" data-i18n="exp_json">JSON zaxira yuklash</button>
+                <button id="exportAllTxtBtn" class="btn btn-soft" data-i18n="exp_txt">TXT formatda yuklash</button>
+                <label class="btn btn-soft">
+                  <span data-i18n="imp_json">JSON-dan tiklash</span>
+                  <input type="file" id="importJsonInput" accept="application/json" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL FOR MEMORIES -->
+  <div id="lightboxModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="lightboxTitle">Xotira</h3>
+        <button class="icon-btn close-modal" data-close="lightboxModal">✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" class="lightbox-img" />
+      <p id="lightboxDesc" style="margin-top:12px;"></p>
+    </div>
+  </div>
+
+  <script src="./index.js"></script>
+</body>
+</html>
